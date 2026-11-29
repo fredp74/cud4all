@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "cud4all"
+version = "0.0.1"
+description = "Experimental GPU interoperability diagnostics for data science"
+requires-python = ">=3.10"
+dependencies = []
+[project.scripts]
+cud4all = "cud4all.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]

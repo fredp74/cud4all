@@ -1,0 +1,2 @@
+# Third-party notices and policy
+Genesis uses only the Python standard library at runtime. No NVIDIA or AMD SDK binaries are bundled. Build and CI tools are external dependencies. Future integration of HIP, ROCm, ZLUDA or other projects requires a dependency-specific license and interoperability review. Public API compatibility is a design goal, not a blanket legal authorization. Project name clearance remains pending.
