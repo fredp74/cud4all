@@ -128,6 +128,73 @@ def run_calibration(args):
         return 130
 
 
+
+def run_plan(args):
+    from dataclasses import asdict
+
+    try:
+        from .calibration import load_calibration
+        from .planner import AdaptivePlanner
+
+        profile = load_calibration(args.profile)
+
+        planner = AdaptivePlanner(
+            profile,
+            minimum_speedup=args.minimum_speedup,
+        )
+
+        decision = planner.plan(
+            args.operation,
+            args.size,
+        )
+
+        if args.json:
+            print(json.dumps(
+                asdict(decision),
+                indent=2,
+                allow_nan=False,
+            ))
+        else:
+            print("=" * 76)
+            print("Cud4All - Adaptive Planner")
+            print("=" * 76)
+
+            print("Profile:", args.profile)
+            print("Operation:", decision.operation)
+            print(f"Size: {decision.size:,}")
+            print("Backend:", decision.backend.upper())
+            print("Source:", decision.source)
+            print("Reason:", decision.reason)
+
+            if decision.cpu_ms is not None:
+                print(f"CPU: {decision.cpu_ms:.3f} ms")
+
+            if decision.gpu_ms is not None:
+                print(f"GPU: {decision.gpu_ms:.3f} ms")
+
+            if decision.speedup is not None:
+                print(f"Speedup: {decision.speedup:.2f}x")
+
+            print()
+            print("Planning only - no compute executed")
+
+        return 0
+
+    except Exception as exc:
+        print(
+            f"Planning failed: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    except KeyboardInterrupt:
+        print(
+            "Planning interrupted",
+            file=sys.stderr,
+        )
+        return 130
+
+
 def main(argv=None):
 
     parser = argparse.ArgumentParser(
@@ -173,6 +240,47 @@ def main(argv=None):
     calibration.set_defaults(
         handler=run_calibration
     )
+
+
+    plan = sub.add_parser(
+        "plan",
+        help="Recommend a backend using a local calibration",
+    )
+
+    plan.add_argument(
+        "--profile",
+        type=Path,
+        required=True,
+        help="Local calibration JSON file",
+    )
+
+    plan.add_argument(
+        "--operation",
+        choices=["add", "multiply", "chain", "matmul"],
+        required=True,
+    )
+
+    plan.add_argument(
+        "--size",
+        type=positive_integer,
+        required=True,
+        help="Vector length or square matrix dimension",
+    )
+
+    plan.add_argument(
+        "--minimum-speedup",
+        type=float,
+        default=1.10,
+        help="Minimum GPU speedup (default: 1.10)",
+    )
+
+    plan.add_argument(
+        "--json",
+        action="store_true",
+        help="Output decision as JSON",
+    )
+
+    plan.set_defaults(handler=run_plan)
 
     args = parser.parse_args(argv)
 
