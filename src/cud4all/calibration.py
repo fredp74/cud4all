@@ -123,3 +123,257 @@ def measure(dev, operation, x, y, expected, repeats):
     metrics["status"] = "PASS"
 
     return metrics
+
+
+
+CALIBRATION_SCHEMA_VERSION = 1
+CALIBRATION_PROTOCOL = "api-fp32-v1"
+
+
+def calibrate(repeats=5, progress=None):
+    """Measure local CPU and OpenCL performance."""
+
+    from datetime import datetime, timezone
+
+    import cud4all as ca
+
+    from .hardware import inspect_hardware
+    from .profile import PerformanceProfile, OPERATIONS
+
+    if (
+        isinstance(repeats, bool)
+        or not isinstance(repeats, int)
+        or repeats < 1
+    ):
+        raise ValueError("Repeats must be a positive integer")
+
+    hardware = inspect_hardware()
+
+    if hardware.opencl_status != "available":
+        raise RuntimeError(
+            "Complete OpenCL inspection required"
+        )
+
+    if len(hardware.devices) != 1:
+        raise RuntimeError(
+            "Calibration currently requires exactly one OpenCL GPU"
+        )
+
+    devices = {
+        "cpu": ca.device("cpu"),
+        "opencl": ca.device("opencl"),
+    }
+
+    gpu = hardware.devices[0]
+    selected = devices["opencl"]._backend.device
+
+    if (
+        selected.name != gpu.name
+        or int(selected.vendor_id) != gpu.vendor_id
+        or selected.driver_version != gpu.driver_version
+        or selected.platform.name != gpu.platform_name
+    ):
+        raise RuntimeError(
+            "Selected GPU differs from inspected GPU"
+        )
+
+    rng = np.random.default_rng(42)
+
+    report = {
+        "benchmark": "Cud4All API Performance",
+        "calibration_schema_version": CALIBRATION_SCHEMA_VERSION,
+        "calibration_protocol": CALIBRATION_PROTOCOL,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "hardware_fingerprint": hardware.fingerprint,
+        "hardware": hardware.to_dict(),
+        "selected_gpu": gpu.name,
+        "platform": hardware.system.operating_system,
+        "processor": hardware.system.processor,
+        "python": hardware.system.python,
+        "numpy": np.__version__,
+        "cud4all": ca.__version__,
+        "repeats": repeats,
+        "seed": 42,
+        "dtype": "float32",
+        "devices": {
+            key: repr(dev)
+            for key, dev in devices.items()
+        },
+        "results": [],
+    }
+
+    for operation in OPERATIONS:
+
+        sizes = (
+            MATRIX_SIZES
+            if operation == "matmul"
+            else VECTOR_SIZES
+        )
+
+        for size in sizes:
+
+            shape = (
+                (size, size)
+                if operation == "matmul"
+                else (size,)
+            )
+
+            x = rng.random(shape, dtype=np.float32)
+            y = rng.random(shape, dtype=np.float32)
+
+            expected = execute(operation, x, y)
+
+            cpu = measure(
+                devices["cpu"],
+                operation,
+                x, y, expected,
+                repeats,
+            )
+
+            opencl = measure(
+                devices["opencl"],
+                operation,
+                x, y, expected,
+                repeats,
+            )
+
+            speedup = (
+                cpu["total_ms"] / opencl["total_ms"]
+            )
+
+            row = {
+                "operation": operation,
+                "size": size,
+                "shape": list(shape),
+                "cpu": cpu,
+                "opencl": opencl,
+                "speedup": speedup,
+                "winner": (
+                    "GPU" if speedup > 1 else "CPU"
+                ),
+            }
+
+            report["results"].append(row)
+
+            if progress is not None:
+                progress(row)
+
+            del x, y, expected
+
+    final_hardware = inspect_hardware()
+
+    if final_hardware.fingerprint != hardware.fingerprint:
+        raise RuntimeError(
+            "Hardware fingerprint changed during calibration"
+        )
+
+    profile = PerformanceProfile(report)
+
+    if profile.count != 24:
+        raise RuntimeError("Incomplete calibration")
+
+    return report
+
+
+def is_compatible(report, hardware=None):
+    """Check calibration metadata against local hardware."""
+
+    from .hardware import inspect_hardware
+
+    if report.get("calibration_schema_version") != (
+        CALIBRATION_SCHEMA_VERSION
+    ):
+        return False
+
+    if report.get("calibration_protocol") != CALIBRATION_PROTOCOL:
+        return False
+
+    if hardware is None:
+        hardware = inspect_hardware()
+
+    if hardware.opencl_status != "available":
+        return False
+
+    if len(hardware.devices) != 1:
+        return False
+
+    return (
+        report.get("hardware_fingerprint") == hardware.fingerprint
+        and report.get("hardware") == hardware.to_dict()
+        and report.get("selected_gpu") == hardware.devices[0].name
+    )
+
+
+def save_calibration(report, path):
+    """Save a validated calibration without overwriting files."""
+
+    import json
+    from pathlib import Path
+
+    from .profile import PerformanceProfile
+
+    profile = PerformanceProfile(report)
+
+    _validate_workloads(profile)
+
+    if not is_compatible(report):
+        raise ValueError("Incompatible calibration")
+
+    payload = json.dumps(
+        report,
+        indent=2,
+        allow_nan=False,
+    )
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("x", encoding="utf-8") as stream:
+        stream.write(payload + "\n")
+
+    return path
+
+
+def load_calibration(path):
+    """Load a compatible local performance profile."""
+
+    import json
+    from pathlib import Path
+
+    from .profile import PerformanceProfile
+
+    report = json.loads(
+        Path(path).read_text(encoding="utf-8-sig")
+    )
+
+    if not is_compatible(report):
+        raise ValueError("Incompatible calibration")
+
+    profile = PerformanceProfile(report)
+
+    _validate_workloads(profile)
+
+    return profile
+
+
+def _validate_workloads(profile):
+    """Validate the complete calibration workload set."""
+
+    expected = {
+        (operation, size)
+        for operation in ("add", "multiply", "chain", "matmul")
+        for size in (
+            MATRIX_SIZES
+            if operation == "matmul"
+            else VECTOR_SIZES
+        )
+    }
+
+    actual = {
+        (operation, row.size)
+        for operation in ("add", "multiply", "chain", "matmul")
+        for row in profile.measurements(operation)
+    }
+
+    if actual != expected:
+        raise ValueError("Incomplete calibration")
