@@ -448,6 +448,22 @@ See [ROADMAP.md](ROADMAP.md).
 | [v0.0.2-alpha.1](https://github.com/fredp74/cud4all/tree/v0.0.2-alpha.1) | Ignition Alpha 1 |
 | [v0.0.2-alpha.2](https://github.com/fredp74/cud4all/tree/v0.0.2-alpha.2) | Ignition Alpha 2 - Cross-Architecture Validation |
 
+## Performance Analytics
+
+Cud4All includes an automated performance reporting toolkit
+with reproducible JSON measurements and branded SVG charts.
+
+![Cud4All Radeon 680M API performance](docs/performance/charts/680m-peak.svg)
+
+![Cud4All adaptive compute performance map](docs/performance/charts/680m-heatmap.svg)
+
+The Radeon 680M achieved up to 3.32x end-to-end acceleration
+for chained FP32 operations through the Cud4All Python API.
+
+All 24 benchmark configurations passed numerical validation.
+
+[Explore Cud4All Performance Analytics](docs/performance/README.md)
+
 ## Contributing
 
 Cud4All welcomes developers, researchers, Data Scientists

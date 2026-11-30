@@ -1,0 +1,623 @@
+{
+  "benchmark": "Cud4All API Performance",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "python": "3.13.14",
+  "numpy": "2.5.5",
+  "cud4all": "0.0.1",
+  "repeats": 5,
+  "seed": 42,
+  "dtype": "float32",
+  "devices": {
+    "cpu": "Cud4All.Device(backend='cpu', name='NumPy CPU')",
+    "opencl": "Cud4All.Device(backend='opencl', name='gfx1035')"
+  },
+  "results": [
+    {
+      "operation": "add",
+      "size": 1000,
+      "shape": [
+        1000
+      ],
+      "cpu": {
+        "upload_ms": 0.013700002455152571,
+        "compute_ms": 0.005800000508315861,
+        "download_ms": 0.0014999968698248267,
+        "total_ms": 0.02099999983329326,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.2549999990151264,
+        "compute_ms": 0.22570000146515667,
+        "download_ms": 0.14379999629454687,
+        "total_ms": 0.6245999975362793,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.033621517637091404,
+      "winner": "CPU"
+    },
+    {
+      "operation": "add",
+      "size": 10000,
+      "shape": [
+        10000
+      ],
+      "cpu": {
+        "upload_ms": 0.017600003047846258,
+        "compute_ms": 0.007299997378140688,
+        "download_ms": 0.0034000040614046156,
+        "total_ms": 0.028299997211433947,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.24420000409008935,
+        "compute_ms": 0.19240000256104395,
+        "download_ms": 0.14070000179344788,
+        "total_ms": 0.5872000037925318,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.0481948178280885,
+      "winner": "CPU"
+    },
+    {
+      "operation": "add",
+      "size": 100000,
+      "shape": [
+        100000
+      ],
+      "cpu": {
+        "upload_ms": 0.056400000175926834,
+        "compute_ms": 0.03680000372696668,
+        "download_ms": 0.024900000425986946,
+        "total_ms": 0.11810000432888046,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.47110000014072284,
+        "compute_ms": 0.22289999469649047,
+        "download_ms": 0.2316999962204136,
+        "total_ms": 0.9157999957096763,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.12895829316679763,
+      "winner": "CPU"
+    },
+    {
+      "operation": "add",
+      "size": 1000000,
+      "shape": [
+        1000000
+      ],
+      "cpu": {
+        "upload_ms": 0.5912000051466748,
+        "compute_ms": 0.7679999980609864,
+        "download_ms": 0.49840000428957865,
+        "total_ms": 1.8345000062254258,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 1.7850000003818423,
+        "compute_ms": 0.538399996003136,
+        "download_ms": 0.9993999992730096,
+        "total_ms": 3.403700000490062,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.5389722966070147,
+      "winner": "CPU"
+    },
+    {
+      "operation": "add",
+      "size": 5000000,
+      "shape": [
+        5000000
+      ],
+      "cpu": {
+        "upload_ms": 5.488200004037935,
+        "compute_ms": 3.740499996638391,
+        "download_ms": 2.660199999809265,
+        "total_ms": 11.933699999644887,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 6.931200005055871,
+        "compute_ms": 2.390399997239001,
+        "download_ms": 5.102399998577312,
+        "total_ms": 14.10750000650296,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.8459117486545423,
+      "winner": "CPU"
+    },
+    {
+      "operation": "add",
+      "size": 10000000,
+      "shape": [
+        10000000
+      ],
+      "cpu": {
+        "upload_ms": 10.941499996988568,
+        "compute_ms": 7.387300000118557,
+        "download_ms": 5.307600004016422,
+        "total_ms": 23.65789999748813,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 10.260799994284753,
+        "compute_ms": 2.2691999984090216,
+        "download_ms": 8.138299999700394,
+        "total_ms": 20.855399998254143,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 1.1343776671494477,
+      "winner": "GPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 1000,
+      "shape": [
+        1000
+      ],
+      "cpu": {
+        "upload_ms": 0.011900003300979733,
+        "compute_ms": 0.005199995939619839,
+        "download_ms": 0.0013000026228837669,
+        "total_ms": 0.01790000533219427,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.3008999992744066,
+        "compute_ms": 0.2234999992651865,
+        "download_ms": 0.18569999519968405,
+        "total_ms": 0.7120000009308569,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.025140456894370927,
+      "winner": "CPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 10000,
+      "shape": [
+        10000
+      ],
+      "cpu": {
+        "upload_ms": 0.015599995094817132,
+        "compute_ms": 0.006200003554113209,
+        "download_ms": 0.0026999987312592566,
+        "total_ms": 0.024499997380189598,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.24899999698391184,
+        "compute_ms": 0.19210000027669594,
+        "download_ms": 0.13409999519353732,
+        "total_ms": 0.5811999944853596,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.04215415969142228,
+      "winner": "CPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 100000,
+      "shape": [
+        100000
+      ],
+      "cpu": {
+        "upload_ms": 0.042400002712383866,
+        "compute_ms": 0.02269999822601676,
+        "download_ms": 0.01460000203223899,
+        "total_ms": 0.07970000297063962,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.4234999942127615,
+        "compute_ms": 0.229199999012053,
+        "download_ms": 0.2269000033265911,
+        "total_ms": 0.9485999980825,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.08401855695946153,
+      "winner": "CPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 1000000,
+      "shape": [
+        1000000
+      ],
+      "cpu": {
+        "upload_ms": 0.5358999987947755,
+        "compute_ms": 0.7313000023714267,
+        "download_ms": 0.5072000058135018,
+        "total_ms": 1.773999996657949,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 2.3300999964703806,
+        "compute_ms": 0.5910000036237761,
+        "download_ms": 1.0106999980052933,
+        "total_ms": 4.01399999827845,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.4419531632832071,
+      "winner": "CPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 5000000,
+      "shape": [
+        5000000
+      ],
+      "cpu": {
+        "upload_ms": 5.540199999813922,
+        "compute_ms": 3.656799999589566,
+        "download_ms": 2.647899993462488,
+        "total_ms": 11.867399996845052,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 6.382399995345622,
+        "compute_ms": 1.265600003534928,
+        "download_ms": 5.125499999849126,
+        "total_ms": 12.883800001873169,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.9211102310746563,
+      "winner": "CPU"
+    },
+    {
+      "operation": "multiply",
+      "size": 10000000,
+      "shape": [
+        10000000
+      ],
+      "cpu": {
+        "upload_ms": 10.903400005190633,
+        "compute_ms": 7.379299997410271,
+        "download_ms": 5.31819999741856,
+        "total_ms": 23.6360999988392,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 10.1691000018036,
+        "compute_ms": 2.2529999987455085,
+        "download_ms": 7.229599999845959,
+        "total_ms": 19.601499996497296,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 1.2058311865450537,
+      "winner": "GPU"
+    },
+    {
+      "operation": "chain",
+      "size": 1000,
+      "shape": [
+        1000
+      ],
+      "cpu": {
+        "upload_ms": 0.011500000255182385,
+        "compute_ms": 0.04829999670619145,
+        "download_ms": 0.0012000018614344299,
+        "total_ms": 0.06089999806135893,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.240400004258845,
+        "compute_ms": 1.2859999987995252,
+        "download_ms": 0.1483999949414283,
+        "total_ms": 1.7425000041839667,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.03494978359548361,
+      "winner": "CPU"
+    },
+    {
+      "operation": "chain",
+      "size": 10000,
+      "shape": [
+        10000
+      ],
+      "cpu": {
+        "upload_ms": 0.019400002202019095,
+        "compute_ms": 0.10019999899668619,
+        "download_ms": 0.0030000010156072676,
+        "total_ms": 0.12490000517573208,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.246899995545391,
+        "compute_ms": 1.2559999959194101,
+        "download_ms": 0.18460000137565657,
+        "total_ms": 1.7805000024964102,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.07014883740556686,
+      "winner": "CPU"
+    },
+    {
+      "operation": "chain",
+      "size": 100000,
+      "shape": [
+        100000
+      ],
+      "cpu": {
+        "upload_ms": 0.03930000093532726,
+        "compute_ms": 0.3836999967461452,
+        "download_ms": 0.012399999832268804,
+        "total_ms": 0.4374999989522621,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.3871999942930415,
+        "compute_ms": 1.2459999998100102,
+        "download_ms": 0.22909999825060368,
+        "total_ms": 1.9137999988743104,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.22860277939680107,
+      "winner": "CPU"
+    },
+    {
+      "operation": "chain",
+      "size": 1000000,
+      "shape": [
+        1000000
+      ],
+      "cpu": {
+        "upload_ms": 1.1027000000467524,
+        "compute_ms": 8.371199997782242,
+        "download_ms": 0.16010000399546698,
+        "total_ms": 9.632699999201577,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 1.728199997160118,
+        "compute_ms": 8.944399996835273,
+        "download_ms": 1.0600999958114699,
+        "total_ms": 11.753599996154662,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 0.8195531583815202,
+      "winner": "CPU"
+    },
+    {
+      "operation": "chain",
+      "size": 5000000,
+      "shape": [
+        5000000
+      ],
+      "cpu": {
+        "upload_ms": 5.450000004202593,
+        "compute_ms": 86.47900000505615,
+        "download_ms": 2.7241999996476807,
+        "total_ms": 94.87960000114981,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 6.279000001086388,
+        "compute_ms": 21.052600000984967,
+        "download_ms": 5.173199999262579,
+        "total_ms": 32.52670000074431,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 2.916975899767842,
+      "winner": "GPU"
+    },
+    {
+      "operation": "chain",
+      "size": 10000000,
+      "shape": [
+        10000000
+      ],
+      "cpu": {
+        "upload_ms": 11.01349999953527,
+        "compute_ms": 177.0662999988417,
+        "download_ms": 5.455900005472358,
+        "total_ms": 193.35449999925913,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 10.381100000813603,
+        "compute_ms": 39.555299998028204,
+        "download_ms": 8.063200002652593,
+        "total_ms": 58.18050000380026,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "speedup": 3.323355763299207,
+      "winner": "GPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 64,
+      "shape": [
+        64,
+        64
+      ],
+      "cpu": {
+        "upload_ms": 0.01340000017080456,
+        "compute_ms": 0.020600004063453525,
+        "download_ms": 0.007399998139590025,
+        "total_ms": 0.04030000127386302,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.2542000001994893,
+        "compute_ms": 0.23950000468175858,
+        "download_ms": 0.1359999951091595,
+        "total_ms": 0.6315999999060296,
+        "max_abs_error": 7.62939453125e-06,
+        "status": "PASS"
+      },
+      "speedup": 0.0638062084861604,
+      "winner": "CPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 128,
+      "shape": [
+        128,
+        128
+      ],
+      "cpu": {
+        "upload_ms": 0.02559999848017469,
+        "compute_ms": 0.11760000052163377,
+        "download_ms": 0.03850000211969018,
+        "total_ms": 0.17359999765176326,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.26029999571619555,
+        "compute_ms": 0.2548000047681853,
+        "download_ms": 0.14659999578725547,
+        "total_ms": 0.6644999957643449,
+        "max_abs_error": 2.6702880859375e-05,
+        "status": "PASS"
+      },
+      "speedup": 0.2612490575746037,
+      "winner": "CPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 256,
+      "shape": [
+        256,
+        256
+      ],
+      "cpu": {
+        "upload_ms": 0.043000000005122274,
+        "compute_ms": 0.21660000493284315,
+        "download_ms": 0.01769999653333798,
+        "total_ms": 0.27850000333273783,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.3853999951388687,
+        "compute_ms": 0.3297000002930872,
+        "download_ms": 0.16259999392786995,
+        "total_ms": 0.8882999973138794,
+        "max_abs_error": 6.866455078125e-05,
+        "status": "PASS"
+      },
+      "speedup": 0.3135202118370944,
+      "winner": "CPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 512,
+      "shape": [
+        512,
+        512
+      ],
+      "cpu": {
+        "upload_ms": 0.3595999951357953,
+        "compute_ms": 0.7526000044890679,
+        "download_ms": 0.16770000365795568,
+        "total_ms": 1.2819000039598905,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 0.8785999962128699,
+        "compute_ms": 1.610799998161383,
+        "download_ms": 0.44350000098347664,
+        "total_ms": 2.886199996282812,
+        "max_abs_error": 0.0001983642578125,
+        "status": "PASS"
+      },
+      "speedup": 0.444148016634631,
+      "winner": "CPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 1024,
+      "shape": [
+        1024,
+        1024
+      ],
+      "cpu": {
+        "upload_ms": 0.5047000013291836,
+        "compute_ms": 3.7222999962978065,
+        "download_ms": 0.5434999984572642,
+        "total_ms": 4.770499996084254,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 2.590300005977042,
+        "compute_ms": 6.841899994469713,
+        "download_ms": 1.1316000018268824,
+        "total_ms": 10.463300000992604,
+        "max_abs_error": 0.0006103515625,
+        "status": "PASS"
+      },
+      "speedup": 0.4559269060078273,
+      "winner": "CPU"
+    },
+    {
+      "operation": "matmul",
+      "size": 2048,
+      "shape": [
+        2048,
+        2048
+      ],
+      "cpu": {
+        "upload_ms": 4.643199994461611,
+        "compute_ms": 27.030800003558397,
+        "download_ms": 2.5300000052084215,
+        "total_ms": 34.05219999694964,
+        "max_abs_error": 0.0,
+        "status": "PASS"
+      },
+      "opencl": {
+        "upload_ms": 5.359499999030959,
+        "compute_ms": 48.07050000090385,
+        "download_ms": 3.6689000044134445,
+        "total_ms": 57.4583999987226,
+        "max_abs_error": 0.00177001953125,
+        "status": "PASS"
+      },
+      "speedup": 0.5926409367073688,
+      "winner": "CPU"
+    }
+  ]
+}
