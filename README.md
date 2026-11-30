@@ -1,51 +1,460 @@
-<p align="center"><img src="assets/logo.svg" alt="Cud4All" width="320"></p>
+# Cud4All — Ignition
 
-# Cud4All
 **Your GPU. Your Data. Your Freedom.**
 
-An experimental open-source GPU interoperability project for data science, starting with affordable AMD discrete and integrated GPUs on Windows.
+![Stage](https://img.shields.io/badge/stage-Alpha-orange)
+![Milestone](https://img.shields.io/badge/milestone-v0.0.2--alpha.1-blue)
+![License](https://img.shields.io/badge/license-Apache--2.0-green)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![OpenCL](https://img.shields.io/badge/OpenCL-Enabled-red)
+![Tests](https://img.shields.io/badge/local%20tests-48%20passed-brightgreen)
+[![CI](https://github.com/fredp74/cud4all/actions/workflows/ci.yml/badge.svg?branch=develop/ignition)](https://github.com/fredp74/cud4all/actions)
 
-## Status: Genesis (0.0.1)
-This release provides a read-only hardware inventory CLI. It does not execute CUDA kernels, install drivers, or establish GPU compute compatibility. The long-term goal is to support existing workloads through native backends and independently implemented compatibility layers where lawful.
+## Our vision
+
+Cud4All is an experimental open-source GPU computing and
+interoperability project for Data Science, scientific computing
+and numerical workloads.
+
+Starting with affordable AMD discrete and integrated GPUs,
+our ambition is to make accelerated computing more accessible
+through a unified Python API and multiple compute backends.
+
+Your hardware should not dictate your ability to innovate.
+
+The long-term goal is to support existing workloads through
+native backends and independently implemented compatibility
+layers where lawful.
+
+Cud4All is not currently a CUDA-compatible runtime or a
+drop-in CUDA replacement.
+
+## Status: Ignition Alpha
+
+**Development milestone: v0.0.2-alpha.1**
+
+Genesis introduced hardware diagnostics and demonstrated
+our first successful native OpenCL GPU computation.
+
+Ignition introduces a functional CPU and GPU compute engine.
+
+### Implemented features
+
+- Hardware diagnostics with JSON output
+- Unified Python compute API
+- NumPy CPU backend
+- Native OpenCL GPU backend
+- AMD GPU selection
+- FP32 numerical arrays
+- Device-resident intermediate arrays
+- Element-wise addition and multiplication
+- Chained numerical operations
+- Tiled matrix multiplication
+- Rectangular matrix support
+- Explicit memory transfers
+- Device synchronization
+- Numerical correctness validation
+- Automated CPU and GPU tests
+- Optional package dependencies
+- Windows and Linux CI configuration
+
+## Architecture
+
+```text
+              Python Application
+                      |
+                Cud4All API
+                      |
+               Device / Array
+                      |
+          +-----------+-----------+
+          |                       |
+      CPU Backend           OpenCL Backend
+          |                       |
+        NumPy              OpenCL Runtime
+          |                       |
+         CPU                      GPU
+```
+
+The modular architecture provides a foundation for future
+compute backends.
 
 ## Quick start
+
 Requires Python 3.10+ and pip.
 
+Clone the Ignition development branch:
+
+```bash
+git clone -b develop/ignition https://github.com/fredp74/cud4all.git
+cd cud4all
+python -m venv .venv
+```
+
+### Windows
+
 ```powershell
-python -m pip install -e .
+.\.venv\Scripts\python.exe -m pip install -e ".[opencl,test]"
+```
+
+### Linux
+
+```bash
+.venv/bin/python -m pip install -e ".[opencl,test]"
+```
+
+A compatible OpenCL runtime and GPU driver are required
+for GPU computing.
+
+Cud4All does not install GPU drivers.
+
+### Optional dependencies
+
+| Installation | Features |
+|---|---|
+| `pip install .` | Hardware diagnostics |
+| `pip install ".[cpu]"` | CPU computing |
+| `pip install ".[opencl]"` | OpenCL computing |
+| `pip install ".[test]"` | CPU testing |
+| `pip install ".[opencl,test]"` | GPU development and testing |
+
+The package version remains 0.0.1 during development
+of the Ignition milestone.
+
+## Hardware diagnostics
+
+```bash
 cud4all doctor
 cud4all doctor --json
 ```
-On Linux/WSL use `python3` if needed. WSL detection does not prove GPU compute access.
 
-## Development
-```shell
-python -m unittest discover -s tests -v
+Run these commands from an activated virtual environment.
+
+On Linux/WSL, use `python3` if needed.
+
+WSL detection does not prove GPU compute access.
+Hardware discovery alone does not establish compute compatibility.
+
+## Python API
+
+### GPU computing
+
+```python
+import cud4all as ca
+
+gpu = ca.device("opencl")
+
+a = gpu.array([1, 2, 3])
+b = gpu.array([4, 5, 6])
+
+c = (a + b) * b
+
+print(c.numpy())
 ```
 
-See [roadmap](ROADMAP.md), [compatibility](COMPATIBILITY.md), [contributing](CONTRIBUTING.md) and [third-party policy](THIRD_PARTY_NOTICES.md).
+Expected output:
 
-Apache-2.0 license for original project code. Independent project, not affiliated with NVIDIA or AMD. Third-party marks belong to their owners.
+```text
+[20. 35. 54.]
+```
 
-## First Compute Milestone - 2026-11-30
+### CPU computing
 
-First successful native OpenCL GPU computation.
+The same API works with the CPU backend:
 
-| Metric | AMD Radeon RX 7600 |
+```python
+import cud4all as ca
+
+cpu = ca.device("cpu")
+
+a = cpu.array([1, 2, 3])
+b = cpu.array([4, 5, 6])
+
+print((a + b).numpy())
+```
+
+### Matrix multiplication
+
+```python
+import cud4all as ca
+
+gpu = ca.device("opencl")
+
+a = gpu.array([[1, 2], [3, 4]])
+b = gpu.array([[5, 6], [7, 8]])
+
+c = a @ b
+
+print(c.numpy())
+```
+
+Expected output:
+
+```text
+[[19. 22.]
+ [43. 50.]]
+```
+
+Intermediate arrays remain on the selected device.
+Calling `.numpy()` retrieves the result to host memory.
+
+## Performance benchmarks
+
+Initial benchmarks were performed on November 30, 2026,
+using an AMD Radeon RX 7600 under Windows 11.
+
+### First Compute — Genesis
+
+10 million FP32 vector additions.
+
+| Metric | Result |
 |---|---:|
-| FP32 additions | 10,000,000 |
 | CPU NumPy | 7.228 ms |
 | GPU kernel | 0.465 ms |
 | GPU with transfers | 13.435 ms |
 | Kernel speedup | 15.54x |
-| Effective bandwidth | 258.01 GB/s |
-| Maximum error | 0.0 |
+| End-to-end speedup | 0.54x |
+| Effective kernel bandwidth | 258.01 GB/s |
+| Maximum absolute error | 0.0 |
 | Validation | PASS |
 
-Kernel speedup excludes host-device transfers.
-CUDA compatibility remains a research objective.
-
 [Full benchmark report](docs/benchmarks/rx7600-first-compute.md)
-
+|
 [Reproducible benchmark](benchmarks/first_compute.py)
 
+### Persistent Compute — Ignition
+
+100 consecutive accumulation operations on 10 million
+FP32 elements using persistent GPU buffers.
+
+| Metric | Result |
+|---|---:|
+| CPU NumPy | 263.483 ms |
+| GPU kernels | 49.176 ms |
+| GPU with transfers | 63.359 ms |
+| Kernel speedup | 5.36x |
+| End-to-end speedup | 4.16x |
+| Maximum absolute error | 0.0 |
+| Validation | PASS |
+
+[Full benchmark report](docs/benchmarks/rx7600-persistent-compute.md)
+|
+[Reproducible benchmark](benchmarks/persistent_compute.py)
+
+### GEMM — Ignition
+
+FP32 tiled matrix multiplication.
+
+| Matrix size | GPU GFLOP/s | Kernel speedup | End-to-end speedup |
+|---|---:|---:|---:|
+| 512 x 512 | 1409.26 | 4.38x | 0.70x |
+| 1024 x 1024 | 1415.57 | 3.42x | 1.47x |
+| 2048 x 2048 | 1391.61 | 1.92x | 1.22x |
+
+**Peak measured kernel performance: 1.416 TFLOP/s.**
+
+All tested matrix configurations passed numerical validation.
+
+[Full benchmark report](docs/benchmarks/rx7600-gemm-compute.md)
+|
+[Reproducible benchmark](benchmarks/gemm_compute.py)
+
+### Benchmark limitations
+
+These measurements come from standalone OpenCL benchmarks,
+not the complete Cud4All Python API.
+
+Kernel speedup excludes host-device transfers.
+End-to-end measurements include the transfers specified
+in each benchmark report.
+
+The benchmarks use different workloads and measurement
+methodologies and should not be directly compared as
+equivalent operations.
+
+Performance depends on hardware, drivers, memory transfers
+and workload characteristics.
+
+## Hardware compatibility
+
+| Hardware | Architecture | Platform | Status |
+|---|---|---|---|
+| Radeon RX 7600 | RDNA 3 / gfx1102 | Windows 11 | Validated |
+| Radeon 680M | RDNA 2 / gfx1035 | Windows 11 | Planned |
+| Radeon 680M | RDNA 2 / gfx1035 | Debian WSL | Planned |
+| Other AMD GPUs | Various | Windows / Linux | Not tested |
+| Intel GPUs | Various | OpenCL | Not tested |
+| NVIDIA GPUs | Various | OpenCL | Not tested |
+
+Validation applies only to implemented operations and
+tested configurations.
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for additional
+compatibility information.
+
+## Automated testing
+
+Latest local validation on Windows 11, Python 3.12.10
+and AMD Radeon RX 7600:
+
+| Test category | Result |
+|---|---:|
+| CPU compute engine | 22/22 |
+| OpenCL compute engine | 22/22 |
+| Genesis diagnostics | 3/3 |
+| Unknown backend validation | 1/1 |
+| Total | 48/48 |
+
+### CPU tests
+
+```bash
+python -m pytest -v
+```
+
+### GPU tests on Windows
+
+```powershell
+$env:CUD4ALL_TEST_OPENCL = "1"
+python -m pytest -v
+Remove-Item Env:CUD4ALL_TEST_OPENCL
+```
+
+### GPU tests on Linux
+
+```bash
+CUD4ALL_TEST_OPENCL=1 python -m pytest -v
+```
+
+### Continuous integration
+
+GitHub Actions is configured for CPU testing across
+six environments:
+
+| Operating system | Python versions |
+|---|---|
+| Windows | 3.10, 3.11, 3.12 |
+| Linux | 3.10, 3.11, 3.12 |
+
+GPU validation is currently performed on physical hardware.
+
+[View GitHub Actions](https://github.com/fredp74/cud4all/actions)
+
+## Compute backend roadmap
+
+| Backend | Status |
+|---|---|
+| NumPy CPU | Implemented |
+| OpenCL | Implemented - Alpha |
+| Vulkan Compute | Planned research |
+| HIP / ROCm | Planned research |
+| DirectML | Planned research |
+| ZLUDA interoperability | Experimental research |
+| CUDA interoperability | Long-term research |
+
+Future backends are research objectives, not guaranteed
+compatibility commitments.
+
+## Development roadmap
+
+### Genesis - v0.0.1
+
+- [x] Project foundation
+- [x] Hardware diagnostics
+- [x] AMD GPU discovery
+- [x] First native OpenCL computation
+- [x] Initial performance benchmark
+
+### Ignition - v0.0.2
+
+- [x] Persistent GPU buffers
+- [x] Tiled matrix multiplication
+- [x] CPU backend
+- [x] OpenCL backend
+- [x] Unified Python API
+- [x] Automated CPU and GPU tests
+- [x] Optional package dependencies
+- [x] GitHub Actions configuration
+- [ ] Cross-platform CI validation
+- [ ] Radeon 680M validation
+- [ ] Python API performance benchmarks
+- [ ] Public Ignition release
+
+### Future research
+
+- Automatic backend selection
+- Additional numerical data types
+- Advanced mathematical operations
+- Memory management and buffer pooling
+- Asynchronous execution
+- Data Science framework integration
+- Multi-backend interoperability
+- Hardware-independent compute abstractions
+
+See [ROADMAP.md](ROADMAP.md).
+
+## Development milestones
+
+| Tag | Milestone |
+|---|---|
+| [v0.0.1-first-compute](https://github.com/fredp74/cud4all/tree/v0.0.1-first-compute) | Genesis |
+| [v0.0.2-alpha.1](https://github.com/fredp74/cud4all/tree/v0.0.2-alpha.1) | Ignition Alpha 1 |
+
+## Contributing
+
+Cud4All welcomes developers, researchers, Data Scientists
+and GPU computing enthusiasts interested in open computing
+ecosystems.
+
+Contributions are welcome in:
+
+- Hardware compatibility testing
+- OpenCL kernel optimization
+- Numerical computing
+- Alternative GPU backends
+- Performance benchmarking
+- Documentation
+- Automated testing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Project documentation
+
+- [Development roadmap](ROADMAP.md)
+- [Hardware compatibility](COMPATIBILITY.md)
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Third-party policy](THIRD_PARTY_NOTICES.md)
+
+## License and independence
+
+Apache-2.0 license for original project code.
+
+Cud4All is an independent project, not affiliated with
+NVIDIA, AMD, Intel, Microsoft or the Khronos Group.
+
+Third-party marks belong to their respective owners.
+
+No proprietary CUDA libraries are distributed as part
+of this project.
+
+Interoperability research must respect applicable laws,
+licenses and third-party rights.
+
+## Experimental software
+
+Cud4All is currently in early Alpha development.
+
+The API may change. Current numerical operations are
+limited to FP32 arrays and a small set of mathematical
+operators.
+
+CUDA compatibility remains a research objective.
+
+---
+
+**Cud4All - From Genesis to Ignition.**
+
+**Your GPU. Your Data. Your Freedom.**
+
+*One API. Multiple backends. Towards hardware-independent computing.*
+
+Made in Belgium - Built for the open-source community.
