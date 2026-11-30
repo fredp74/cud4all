@@ -456,5 +456,3 @@ CUDA compatibility remains a research objective.
 **Your GPU. Your Data. Your Freedom.**
 
 *One API. Multiple backends. Towards hardware-independent computing.*
-
-Made in Belgium - Built for the open-source community.
