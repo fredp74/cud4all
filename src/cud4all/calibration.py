@@ -2,6 +2,9 @@
 
 import statistics
 import time
+from dataclasses import asdict
+
+from .stability import analyze_samples
 
 import numpy as np
 
@@ -119,6 +122,13 @@ def measure(dev, operation, x, y, expected, repeats):
         for key, values in samples.items()
     }
 
+    metrics["samples_ms"] = samples
+
+    metrics["stability"] = (
+        asdict(analyze_samples(samples["total_ms"]))
+        if repeats >= 2 else None
+    )
+
     metrics["max_abs_error"] = max_error
     metrics["status"] = "PASS"
 
@@ -126,11 +136,16 @@ def measure(dev, operation, x, y, expected, repeats):
 
 
 
-CALIBRATION_SCHEMA_VERSION = 1
-CALIBRATION_PROTOCOL = "api-fp32-v1"
+CALIBRATION_SCHEMA_VERSION = 2
+CALIBRATION_PROTOCOL = "api-fp32-v2"
+
+SUPPORTED_PROTOCOLS = (
+    (1, "api-fp32-v1"),
+    (2, "api-fp32-v2"),
+)
 
 
-def calibrate(repeats=5, progress=None):
+def calibrate(repeats=15, progress=None):
     """Measure local CPU and OpenCL performance."""
 
     from datetime import datetime, timezone
@@ -143,9 +158,9 @@ def calibrate(repeats=5, progress=None):
     if (
         isinstance(repeats, bool)
         or not isinstance(repeats, int)
-        or repeats < 1
+        or repeats < 2
     ):
-        raise ValueError("Repeats must be a positive integer")
+        raise ValueError("At least two repeats are required")
 
     hardware = inspect_hardware()
 
@@ -280,12 +295,13 @@ def is_compatible(report, hardware=None):
 
     from .hardware import inspect_hardware
 
-    if report.get("calibration_schema_version") != (
-        CALIBRATION_SCHEMA_VERSION
-    ):
+    version = report.get("calibration_schema_version")
+    protocol = report.get("calibration_protocol")
+
+    if type(version) is not int:
         return False
 
-    if report.get("calibration_protocol") != CALIBRATION_PROTOCOL:
+    if (version, protocol) not in SUPPORTED_PROTOCOLS:
         return False
 
     if hardware is None:

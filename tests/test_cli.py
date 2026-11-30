@@ -32,7 +32,7 @@ def fake_report():
 def fake_engine(monkeypatch, fake_report):
     calls = []
 
-    def calibrate(repeats=5, progress=None):
+    def calibrate(repeats=15, progress=None):
         calls.append(repeats)
 
         if progress is not None:
@@ -107,7 +107,7 @@ def test_missing_output():
 
 @pytest.mark.parametrize(
     "value",
-    ["0", "-1", "1.5", "abc", "True"],
+    ["0", "1", "-1", "1.5", "abc", "True"],
 )
 def test_invalid_repeats(value, tmp_path):
     with pytest.raises(SystemExit) as exc:
@@ -178,7 +178,7 @@ def test_default_repeats(fake_engine, tmp_path):
         "--output", str(tmp_path / "profile.json"),
     ]) == 0
 
-    assert fake_engine == [5]
+    assert fake_engine == [15]
 
 
 def test_custom_repeats(fake_engine, tmp_path):

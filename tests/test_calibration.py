@@ -321,7 +321,7 @@ def test_invalid_json(tmp_path):
 
 @pytest.mark.parametrize(
     "repeats",
-    [0, -1, True, 1.5, "5", None],
+    [0, 1, -1, True, 1.5, "5", None],
 )
 def test_invalid_repeats(repeats):
 
@@ -393,3 +393,219 @@ def test_selected_gpu_mismatch(
         match="Selected GPU differs",
     ):
         cal.calibrate()
+
+
+@pytest.fixture
+def report_v2(report):
+    from dataclasses import asdict
+    from cud4all.stability import analyze_samples
+
+    report["calibration_schema_version"] = 2
+    report["calibration_protocol"] = "api-fp32-v2"
+
+    for row in report["results"]:
+        for backend in ("cpu", "opencl"):
+            timing = row[backend]
+
+            timing["samples_ms"] = {
+                key: [timing[key]] * report["repeats"]
+                for key in (
+                    "upload_ms",
+                    "compute_ms",
+                    "download_ms",
+                    "total_ms",
+                )
+            }
+
+            timing["stability"] = asdict(
+                analyze_samples(
+                    timing["samples_ms"]["total_ms"]
+                )
+            )
+
+    return report
+
+
+def test_v2_compatible(report_v2, hardware):
+    assert cal.is_compatible(report_v2, hardware)
+
+
+def test_v2_save_load(
+    report_v2, local_hardware, tmp_path
+):
+    path = tmp_path / "v2.json"
+
+    cal.save_calibration(report_v2, path)
+    profile = cal.load_calibration(path)
+
+    assert profile.schema_version == 2
+    assert profile.protocol == "api-fp32-v2"
+    assert profile.count == 24
+    assert profile.repeats == 5
+
+
+def test_v2_statistics(
+    report_v2, local_hardware, tmp_path
+):
+    path = tmp_path / "v2.json"
+
+    cal.save_calibration(report_v2, path)
+    profile = cal.load_calibration(path)
+
+    row = profile.exact("add", 1000)
+
+    assert row.cpu.stability.count == 5
+    assert row.cpu.stability.median == 4.0
+    assert row.cpu.stability.cv_percent == 0
+    assert row.opencl.stability.classification == "stable"
+
+
+def test_v1_no_invented_statistics(
+    report, local_hardware, tmp_path
+):
+    path = tmp_path / "v1.json"
+
+    cal.save_calibration(report, path)
+    profile = cal.load_calibration(path)
+
+    assert profile.schema_version == 1
+    assert profile.protocol == "api-fp32-v1"
+
+    row = profile.exact("add", 1000)
+
+    assert row.cpu.stability is None
+    assert row.opencl.stability is None
+
+
+@pytest.mark.parametrize(
+    "version, protocol",
+    [
+        (1, "api-fp32-v2"),
+        (2, "api-fp32-v1"),
+        (3, "api-fp32-v3"),
+        (True, "api-fp32-v1"),
+        (2.0, "api-fp32-v2"),
+    ],
+)
+def test_invalid_protocol_pair(
+    report_v2, hardware, version, protocol
+):
+    report_v2["calibration_schema_version"] = version
+    report_v2["calibration_protocol"] = protocol
+
+    assert not cal.is_compatible(report_v2, hardware)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["samples_ms", "stability"],
+)
+def test_v2_missing_fields(report_v2, field):
+    from cud4all.profile import PerformanceProfile
+
+    del report_v2["results"][0]["cpu"][field]
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [-1, float("nan"), float("inf"), True, "4"],
+)
+def test_v2_invalid_sample(report_v2, value):
+    from cud4all.profile import PerformanceProfile
+
+    timing = report_v2["results"][0]["cpu"]
+    timing["samples_ms"]["total_ms"][0] = value
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+def test_v2_zero_total(report_v2):
+    from cud4all.profile import PerformanceProfile
+
+    timing = report_v2["results"][0]["cpu"]
+    timing["samples_ms"]["total_ms"][0] = 0
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+def test_v2_sample_count_mismatch(report_v2):
+    from cud4all.profile import PerformanceProfile
+
+    timing = report_v2["results"][0]["cpu"]
+    timing["samples_ms"]["total_ms"].pop()
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+def test_v2_median_mismatch(report_v2):
+    from cud4all.profile import PerformanceProfile
+
+    report_v2["results"][0]["cpu"]["total_ms"] = 99
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+def test_v2_component_mismatch(report_v2):
+    from cud4all.profile import PerformanceProfile
+
+    timing = report_v2["results"][0]["cpu"]
+    timing["samples_ms"]["upload_ms"][0] = 99
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("count", 99),
+        ("median", 99),
+        ("cv_percent", 99),
+        ("p95", 99),
+        ("mad", 99),
+        ("classification", "unstable"),
+    ],
+)
+def test_v2_invalid_statistics(
+    report_v2, field, value
+):
+    from cud4all.profile import PerformanceProfile
+
+    timing = report_v2["results"][0]["cpu"]
+    timing["stability"][field] = value
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+@pytest.mark.parametrize(
+    "repeats",
+    [1, True, 5.0],
+)
+def test_v2_invalid_repeat_count(report_v2, repeats):
+    from cud4all.profile import PerformanceProfile
+
+    report_v2["repeats"] = repeats
+
+    with pytest.raises(ValueError):
+        PerformanceProfile(report_v2)
+
+
+def test_v2_invalid_save(
+    report_v2, local_hardware, tmp_path
+):
+    path = tmp_path / "invalid-v2.json"
+
+    report_v2["results"][0]["cpu"]["stability"]["p95"] = 999
+
+    with pytest.raises(ValueError):
+        cal.save_calibration(report_v2, path)
+
+    assert not path.exists()

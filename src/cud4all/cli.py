@@ -24,6 +24,17 @@ def positive_integer(value):
     return number
 
 
+def calibration_repeats(value):
+    number = positive_integer(value)
+
+    if number < 2:
+        raise argparse.ArgumentTypeError(
+            "At least two repeats are required"
+        )
+
+    return number
+
+
 def run_doctor(args):
 
     report = inventory()
@@ -225,9 +236,9 @@ def main(argv=None):
 
     calibration.add_argument(
         "--repeats",
-        type=positive_integer,
-        default=5,
-        help="Number of repetitions per workload (default: 5)",
+        type=calibration_repeats,
+        default=15,
+        help="Number of repetitions per workload (default: 15)",
     )
 
     calibration.add_argument(
