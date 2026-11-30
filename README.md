@@ -5,12 +5,16 @@
 **Your GPU. Your Data. Your Freedom.**
 
 ![Stage](https://img.shields.io/badge/stage-Alpha-orange)
-![Milestone](https://img.shields.io/badge/milestone-v0.0.2--alpha.1-blue)
+![Milestone](https://img.shields.io/badge/milestone-v0.0.2--alpha.2-blue)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![OpenCL](https://img.shields.io/badge/OpenCL-Enabled-red)
-![Tests](https://img.shields.io/badge/local%20tests-48%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/local%20tests-96%2F96%20executions-brightgreen)
 [![CI](https://github.com/fredp74/cud4all/actions/workflows/ci.yml/badge.svg?branch=develop/ignition)](https://github.com/fredp74/cud4all/actions)
+
+![RDNA 2](https://img.shields.io/badge/RDNA%202-Validated-brightgreen)
+![RDNA 3](https://img.shields.io/badge/RDNA%203-Validated-brightgreen)
+![CI Matrix](https://img.shields.io/badge/CI%20matrix-8%2F8-brightgreen)
 
 ## Our vision
 
@@ -31,14 +35,24 @@ layers where lawful.
 Cud4All is not currently a CUDA-compatible runtime or a
 drop-in CUDA replacement.
 
-## Status: Ignition Alpha
+## Status: Ignition Alpha 2
 
-**Development milestone: v0.0.2-alpha.1**
+**Development milestone: v0.0.2-alpha.2**
 
 Genesis introduced hardware diagnostics and demonstrated
 our first successful native OpenCL GPU computation.
 
 Ignition introduces a functional CPU and GPU compute engine.
+
+Ignition Alpha 2 extends hardware validation across
+AMD RDNA 2 and RDNA 3 architectures.
+
+- Radeon RX 7600 and Radeon 680M validated
+- 96/96 combined initial local test executions passed
+- Eight Windows and Ubuntu CPU CI environments validated
+- Python 3.10, 3.11, 3.12 and 3.13
+- Six successful benchmark suite executions
+- Seven technical benchmark reports
 
 ### Implemented features
 
@@ -58,7 +72,7 @@ Ignition introduces a functional CPU and GPU compute engine.
 - Numerical correctness validation
 - Automated CPU and GPU tests
 - Optional package dependencies
-- Windows and Linux CI configuration
+- Windows and Linux CPU CI validation
 
 ## Architecture
 
@@ -408,7 +422,7 @@ compatibility commitments.
 - [x] Automated CPU and GPU tests
 - [x] Optional package dependencies
 - [x] GitHub Actions configuration
-- [ ] Cross-platform CI validation
+- [x] Cross-platform CI validation
 - [x] Radeon 680M validation
 - [ ] Python API performance benchmarks
 - [ ] Public Ignition release
@@ -432,6 +446,7 @@ See [ROADMAP.md](ROADMAP.md).
 |---|---|
 | [v0.0.1-first-compute](https://github.com/fredp74/cud4all/tree/v0.0.1-first-compute) | Genesis |
 | [v0.0.2-alpha.1](https://github.com/fredp74/cud4all/tree/v0.0.2-alpha.1) | Ignition Alpha 1 |
+| [v0.0.2-alpha.2](https://github.com/fredp74/cud4all/tree/v0.0.2-alpha.2) | Ignition Alpha 2 - Cross-Architecture Validation |
 
 ## Contributing
 
