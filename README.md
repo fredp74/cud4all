@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" alt="Cud4All" width="320"></p>
+
 # Cud4All — Ignition
 
 **Your GPU. Your Data. Your Freedom.**
