@@ -261,6 +261,39 @@ All tested matrix configurations passed numerical validation.
 |
 [Reproducible benchmark](benchmarks/gemm_compute.py)
 
+### Radeon 680M - RDNA 2 validation
+
+Validated on GMKtec M7 with AMD Ryzen 7 PRO 6850H,
+32 GiB DDR5-4800 and Python 3.13.14.
+
+| Metric | RX 7600 | Radeon 680M |
+|---|---:|---:|
+| Automated tests | 48/48 | 48/48 |
+| Benchmark suites | 3/3 PASS | 3/3 PASS |
+| First Compute kernel speedup | 15.54x | 4.93x |
+| Effective kernel bandwidth | 258.01 GB/s | 63.10 GB/s |
+| Persistent Compute end-to-end speedup | 4.16x | 1.66x |
+| Peak tiled GEMM throughput | 1415.57 GFLOP/s | 402.10 GFLOP/s |
+
+**96/96 combined automated test executions passed.**
+
+The same compute engine and benchmark implementations
+were validated on both RDNA 2 and RDNA 3.
+
+On the Radeon 680M, persistent GPU computation outperforms
+the CPU reference, while NumPy remains faster for the
+tested matrix multiplication workloads.
+
+These results motivate adaptive backend selection,
+memory management and hardware-specific kernel optimization.
+
+#### Radeon 680M benchmark reports
+
+- [First Compute](docs/benchmarks/680m-first-compute.md)
+- [Persistent Compute](docs/benchmarks/680m-persistent-compute.md)
+- [GEMM](docs/benchmarks/680m-gemm-compute.md)
+- [RDNA 2 vs RDNA 3 comparison](docs/benchmarks/rdna2-vs-rdna3.md)
+
 ### Benchmark limitations
 
 These measurements come from standalone OpenCL benchmarks,
@@ -282,7 +315,7 @@ and workload characteristics.
 | Hardware | Architecture | Platform | Status |
 |---|---|---|---|
 | Radeon RX 7600 | RDNA 3 / gfx1102 | Windows 11 | Validated |
-| Radeon 680M | RDNA 2 / gfx1035 | Windows 11 | Planned |
+| Radeon 680M | RDNA 2 / gfx1035 | Windows 11 | Validated |
 | Radeon 680M | RDNA 2 / gfx1035 | Debian WSL | Planned |
 | Other AMD GPUs | Various | Windows / Linux | Not tested |
 | Intel GPUs | Various | OpenCL | Not tested |
@@ -296,8 +329,7 @@ compatibility information.
 
 ## Automated testing
 
-Latest local validation on Windows 11, Python 3.12.10
-and AMD Radeon RX 7600:
+Local validation on two physical Windows 11 systems: Radeon RX 7600 with Python 3.12.10 and Radeon 680M with Python 3.13.14. Both systems passed all 48 tests.
 
 | Test category | Result |
 |---|---:|
@@ -330,12 +362,12 @@ CUD4ALL_TEST_OPENCL=1 python -m pytest -v
 ### Continuous integration
 
 GitHub Actions is configured for CPU testing across
-six environments:
+eight environments:
 
 | Operating system | Python versions |
 |---|---|
-| Windows | 3.10, 3.11, 3.12 |
-| Linux | 3.10, 3.11, 3.12 |
+| Windows | 3.10, 3.11, 3.12, 3.13 |
+| Linux | 3.10, 3.11, 3.12, 3.13 |
 
 GPU validation is currently performed on physical hardware.
 
@@ -377,7 +409,7 @@ compatibility commitments.
 - [x] Optional package dependencies
 - [x] GitHub Actions configuration
 - [ ] Cross-platform CI validation
-- [ ] Radeon 680M validation
+- [x] Radeon 680M validation
 - [ ] Python API performance benchmarks
 - [ ] Public Ignition release
 

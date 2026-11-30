@@ -28,7 +28,7 @@ queue = cl.CommandQueue(
 
 print(f"GPU: {device.name}")
 print(f"Vendor: {device.vendor}")
-print(f"VRAM: {device.global_mem_size / 1024**3:.2f} GiB")
+print(f"OpenCL global memory: {device.global_mem_size / 1024**3:.2f} GiB")
 
 # Generate data
 n = 10_000_000
