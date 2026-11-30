@@ -1,0 +1,33 @@
+﻿
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Package metadata
+*.egg-info/
+build/
+dist/
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Local environment
+.env
+
+# Local benchmark prototype
+/first_compute.py
+
+# Local hardware reports
+/vulkan-rx7600.txt
+/clinfo-rx7600.txt
+
