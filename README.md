@@ -464,6 +464,34 @@ All 24 benchmark configurations passed numerical validation.
 
 [Explore Cud4All Performance Analytics](docs/performance/README.md)
 
+
+### Cross-Architecture API Performance
+
+Cud4All Performance Analytics validates the compute engine
+across AMD RDNA 2 and RDNA 3 hardware.
+
+| Metric | Radeon 680M | Radeon RX 7600 |
+|---|---:|---:|
+| API configurations | 24/24 PASS | 24/24 PASS |
+| Addition peak | 1.13x | 1.14x |
+| Multiplication peak | 1.21x | 1.27x |
+| Chained operations peak | 3.32x | 6.01x |
+| Matrix multiplication peak | 0.59x | 2.23x |
+| GPU winning configurations | 4/24 | 8/24 |
+
+![Cross-architecture performance](docs/performance/charts/rdna-peak-comparison.svg)
+
+![Chained operation scaling](docs/performance/charts/rdna-chain-comparison.svg)
+
+![Adaptive backend selection](docs/performance/charts/rdna-backend-heatmap.svg)
+
+Speedups include API allocations and host-device transfers
+and are relative to each system's own CPU.
+
+- [Radeon 680M report](docs/performance/680m-api-performance.md)
+- [Radeon RX 7600 report](docs/performance/rx7600-api-performance.md)
+- [Full cross-architecture comparison](docs/performance/rdna-api-comparison.md)
+
 ## Contributing
 
 Cud4All welcomes developers, researchers, Data Scientists

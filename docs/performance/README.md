@@ -11,7 +11,7 @@ Reproducible performance measurements for the Cud4All compute engine.
 | GPU | Architecture | API validation | Report |
 |---|---|---|---|
 | AMD Radeon 680M | RDNA 2 | 24/24 PASS | [Performance report](680m-api-performance.md) |
-| AMD Radeon RX 7600 | RDNA 3 | Planned | Pending |
+| AMD Radeon RX 7600 | RDNA 3 | 24/24 PASS | [Report](rx7600-api-performance.md) |
 
 ## Radeon 680M - Performance overview
 
@@ -73,7 +73,7 @@ Measured backend winners are not universal selection rules.
 - [x] JSON benchmark results
 - [x] Automated SVG report generation
 - [x] Radeon 680M performance report
-- [ ] Radeon RX 7600 performance report
+- [x] Radeon RX 7600 performance report
 - [ ] RDNA 2 versus RDNA 3 visual comparison
 - [ ] Statistical performance analysis
 - [ ] Hardware-specific calibration profiles
@@ -82,3 +82,46 @@ Measured backend winners are not universal selection rules.
 ---
 
 *Cud4All - Open-source computing. Reproducible science.*
+
+## Cross-Architecture Comparative Analytics
+
+Both RDNA 2 and RDNA 3 have completed the same API benchmark protocol.
+
+- 48/48 benchmark configurations validated.
+- 96/96 local test executions passed across two systems.
+- Peak end-to-end API acceleration: 6.01x.
+- 16 automatically generated SVG charts.
+
+[Full RDNA 2 vs RDNA 3 comparison](rdna-api-comparison.md)
+
+### Peak API speedup
+
+![Peak comparison](charts/rdna-peak-comparison.svg)
+
+### Vector operation scaling
+
+![Vector scaling](charts/rdna-vector-comparison.svg)
+
+### Chained operations
+
+![Chain comparison](charts/rdna-chain-comparison.svg)
+
+### Backend selection
+
+![Backend heatmap](charts/rdna-backend-heatmap.svg)
+
+### Execution breakdown
+
+![Transfer comparison](charts/rdna-transfer-comparison.svg)
+
+### Matrix multiplication
+
+![GEMM comparison](charts/rdna-gemm-comparison.svg)
+
+### Reproduce the comparison
+
+~~~bash
+python tools/generate_comparison.py
+~~~
+
+Results compare complete systems, not isolated GPU architectures.
