@@ -97,6 +97,7 @@ def analyze_campaigns(reports):
 
         signature = (
             report["hardware_fingerprint"],
+            report.get("selected_gpu"),
             report["calibration_protocol"],
             profile.repeats,
             report["seed"],

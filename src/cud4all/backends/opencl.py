@@ -1,7 +1,9 @@
-﻿"""Experimental OpenCL FP32 compute backend."""
+"""Experimental OpenCL FP32 compute backend."""
 
 import numpy as np
 import pyopencl as cl
+
+from ..selection import select_device, describe_device
 
 
 SOURCE = """
@@ -89,12 +91,16 @@ class OpenCLBackend:
         if not devices:
             raise RuntimeError("No OpenCL GPU detected")
 
-        amd_devices = [
-            d for d in devices
-            if d.vendor_id == 0x1002
+        descriptions = [
+            describe_device(device)
+            for device in devices
         ]
 
-        self.device = (amd_devices or devices)[0]
+        selected = select_device(descriptions)
+
+        self.device = devices[
+            descriptions.index(selected)
+        ]
         self.device_name = self.device.name
 
         if (

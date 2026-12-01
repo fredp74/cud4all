@@ -5,6 +5,11 @@ import time
 from dataclasses import asdict
 
 from .stability import analyze_samples
+from .selection import (
+    select_device,
+    describe_device,
+    canonical_inventory,
+)
 
 import numpy as np
 
@@ -169,17 +174,13 @@ def calibrate(repeats=15, progress=None):
             "Complete OpenCL inspection required"
         )
 
-    if len(hardware.devices) != 1:
-        raise RuntimeError(
-            "Calibration currently requires exactly one OpenCL GPU"
-        )
+    gpu = select_device(hardware.devices)
 
     devices = {
         "cpu": ca.device("cpu"),
         "opencl": ca.device("opencl"),
     }
 
-    gpu = hardware.devices[0]
     selected = devices["opencl"]._backend.device
 
     if (
@@ -192,6 +193,11 @@ def calibrate(repeats=15, progress=None):
             "Selected GPU differs from inspected GPU"
         )
 
+    if describe_device(selected) != gpu:
+        raise RuntimeError(
+            "Selected GPU metadata differs from inspection"
+        )
+
     rng = np.random.default_rng(42)
 
     report = {
@@ -202,6 +208,7 @@ def calibrate(repeats=15, progress=None):
         "hardware_fingerprint": hardware.fingerprint,
         "hardware": hardware.to_dict(),
         "selected_gpu": gpu.name,
+        "selected_gpu_identity": asdict(gpu),
         "platform": hardware.system.operating_system,
         "processor": hardware.system.processor,
         "python": hardware.system.python,
@@ -310,14 +317,30 @@ def is_compatible(report, hardware=None):
     if hardware.opencl_status != "available":
         return False
 
-    if len(hardware.devices) != 1:
-        return False
+    try:
+        gpu = select_device(hardware.devices)
 
-    return (
-        report.get("hardware_fingerprint") == hardware.fingerprint
-        and report.get("hardware") == hardware.to_dict()
-        and report.get("selected_gpu") == hardware.devices[0].name
-    )
+        if (
+            report.get("hardware_fingerprint")
+            != hardware.fingerprint
+        ):
+            return False
+
+        if canonical_inventory(
+            report["hardware"]
+        ) != canonical_inventory(hardware.to_dict()):
+            return False
+
+        if report.get("selected_gpu") != gpu.name:
+            return False
+
+        if "selected_gpu_identity" not in report:
+            return len(hardware.devices) == 1
+
+        return report["selected_gpu_identity"] == asdict(gpu)
+
+    except (RuntimeError, KeyError, TypeError, ValueError):
+        return False
 
 
 def save_calibration(report, path):

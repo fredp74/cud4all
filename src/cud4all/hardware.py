@@ -124,6 +124,8 @@ def inspect_opencl():
     except ImportError:
         return (), "not_available"
 
+    from .selection import describe_device
+
     devices = []
     errors = False
 
@@ -147,40 +149,7 @@ def inspect_opencl():
                 if not d.type & cl.device_type.GPU:
                     continue
 
-                devices.append(
-                    OpenCLDeviceInfo(
-                        platform_name=p.name,
-                        platform_vendor=p.vendor,
-                        platform_version=p.version,
-                        name=d.name,
-                        vendor=d.vendor,
-                        vendor_id=int(d.vendor_id),
-                        driver_version=d.driver_version,
-                        opencl_version=d.version,
-                        compute_units=int(
-                            d.max_compute_units
-                        ),
-                        clock_mhz=int(
-                            d.max_clock_frequency
-                        ),
-                        global_memory=int(
-                            d.global_mem_size
-                        ),
-                        max_allocation=int(
-                            d.max_mem_alloc_size
-                        ),
-                        local_memory=int(
-                            d.local_mem_size
-                        ),
-                        unified_memory=bool(
-                            d.host_unified_memory
-                        ),
-                        address_bits=int(d.address_bits),
-                        max_workgroup=int(
-                            d.max_work_group_size
-                        ),
-                    )
-                )
+                devices.append(describe_device(d))
 
             except cl.Error:
                 errors = True
