@@ -29,7 +29,12 @@ class CampaignMetrics:
 
 
 def analyze_campaigns(reports):
-    """Compare compatible V2 calibration campaigns."""
+    """Compare V2 campaigns against current local hardware."""
+    return _analyze_campaigns(reports, inspect_hardware)
+
+
+def _analyze_campaigns(reports, hardware_provider):
+    """Shared campaign analysis with an explicit hardware provider."""
 
     reports = list(reports)
 
@@ -38,7 +43,7 @@ def analyze_campaigns(reports):
             "At least two campaigns are required"
         )
 
-    hardware = inspect_hardware()
+    hardware = hardware_provider()
 
     validated = []
     timestamps = set()
