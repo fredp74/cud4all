@@ -2,7 +2,6 @@
 
 # Cud4All - Ignition
 
-**Your GPU. Your Data. Your Freedom.**
 
 ![Stage](https://img.shields.io/badge/stage-Alpha-orange)
 ![Milestone](https://img.shields.io/badge/milestone-v0.0.2--alpha.2-blue)
