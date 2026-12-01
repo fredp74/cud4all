@@ -1,7 +1,6 @@
 <p align="center"><img src="assets/logo.svg" alt="Cud4All" width="320"></p>
 
 # Cud4All
-**Your GPU. Your Data. Your Freedom.**
 
 An experimental open-source GPU interoperability project for data science, starting with affordable AMD discrete and integrated GPUs on Windows.
 
