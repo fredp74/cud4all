@@ -206,6 +206,103 @@ def run_plan(args):
         return 130
 
 
+
+def run_stable_plan(args):
+    from dataclasses import asdict
+
+    try:
+        from .campaigns import load_campaigns
+        from .stable_planner import StabilityAwarePlanner
+
+        if not args.campaign_dir.is_dir():
+            raise ValueError("Invalid campaign directory")
+
+        paths = sorted(
+            path
+            for path in args.campaign_dir.glob("campaign-*.json")
+            if path.is_file()
+        )
+
+        if len(paths) < 2:
+            raise ValueError("At least two campaign files are required")
+
+        measurements = load_campaigns(paths)
+
+        planner = StabilityAwarePlanner(
+            measurements,
+            policy=args.policy,
+            minimum_speedup=args.minimum_speedup,
+        )
+
+        decision = planner.plan(
+            args.operation,
+            args.size,
+        )
+
+        if args.json:
+            print(json.dumps(
+                asdict(decision),
+                indent=2,
+                allow_nan=False,
+            ))
+        else:
+            print("=" * 76)
+            print("Cud4All - Stability-Aware Planner")
+            print("=" * 76)
+
+            print("Campaign directory:", args.campaign_dir)
+            print("Campaigns:", decision.campaign_count)
+            print("Operation:", decision.operation)
+            print(f"Size: {decision.size:,}")
+            print("Policy:", decision.policy)
+            print("Backend:", decision.backend.upper())
+            print("Source:", decision.source)
+            print("Reason:", decision.reason)
+            print(f"Minimum margin: {args.minimum_speedup:.2f}x")
+
+            cpu_label, gpu_label = {
+                "performance": ("CPU median", "GPU median"),
+                "balanced": ("CPU median", "GPU worst P95"),
+                "latency": ("CPU worst P95", "GPU worst P95"),
+            }[decision.policy]
+
+            if decision.cpu_ms is not None:
+                print(f"{cpu_label}: {decision.cpu_ms:.3f} ms")
+
+            if decision.gpu_ms is not None:
+                print(f"{gpu_label}: {decision.gpu_ms:.3f} ms")
+
+            if decision.speedup is not None:
+                print(f"Policy score: {decision.speedup:.2f}x")
+
+            if decision.cpu_stability is not None:
+                print("CPU stability:", decision.cpu_stability)
+                print(f"CPU campaign CV: {decision.cpu_cv_percent:.3f}%")
+
+            if decision.gpu_stability is not None:
+                print("GPU stability:", decision.gpu_stability)
+                print(f"GPU campaign CV: {decision.gpu_cv_percent:.3f}%")
+
+            print()
+            print("Planning only - no compute executed")
+
+        return 0
+
+    except Exception as exc:
+        print(
+            f"Stable planning failed: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    except KeyboardInterrupt:
+        print(
+            "Stable planning interrupted",
+            file=sys.stderr,
+        )
+        return 130
+
+
 def main(argv=None):
 
     parser = argparse.ArgumentParser(
@@ -292,6 +389,53 @@ def main(argv=None):
     )
 
     plan.set_defaults(handler=run_plan)
+
+
+    stable = sub.add_parser(
+        "plan-stable",
+        help="Recommend a backend using multiple calibration campaigns",
+    )
+
+    stable.add_argument(
+        "--campaign-dir",
+        type=Path,
+        required=True,
+        help="Directory containing campaign-*.json files",
+    )
+
+    stable.add_argument(
+        "--operation",
+        choices=["add", "multiply", "chain", "matmul"],
+        required=True,
+    )
+
+    stable.add_argument(
+        "--size",
+        type=positive_integer,
+        required=True,
+        help="Vector length or square matrix dimension",
+    )
+
+    stable.add_argument(
+        "--policy",
+        choices=["performance", "balanced", "latency"],
+        default="balanced",
+    )
+
+    stable.add_argument(
+        "--minimum-speedup",
+        type=float,
+        default=1.10,
+        help="Minimum GPU policy score (default: 1.10)",
+    )
+
+    stable.add_argument(
+        "--json",
+        action="store_true",
+        help="Output decision as JSON",
+    )
+
+    stable.set_defaults(handler=run_stable_plan)
 
     args = parser.parse_args(argv)
 
