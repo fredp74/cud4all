@@ -283,7 +283,7 @@ def markdown_report(
         "- CPU, memory, drivers and system load may affect results.",
         "- Architecture-specific causality is not established.",
         "- No new compute benchmarks are executed.",
-        "- Cross-machine numerical reproducibility remains unverified.",
+        "- Cross-machine numerical reproducibility requires separate validation.",
         "",
         "## Source provenance",
         "",

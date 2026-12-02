@@ -119,7 +119,8 @@
 - CPU, memory, drivers and system load may affect results.
 - Architecture-specific causality is not established.
 - No new compute benchmarks are executed.
-- Cross-machine numerical reproducibility remains unverified.
+- Cross-machine numerical reproducibility validated for these datasets on Python 3.12.10 and 3.13.14.
+- See [Cross-Machine Reproducibility V1](../../REPRODUCIBILITY.md) for experimental evidence.
 
 ## Source provenance
 
