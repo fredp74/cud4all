@@ -303,6 +303,103 @@ def run_stable_plan(args):
         return 130
 
 
+
+def run_compare(args):
+    from collections import Counter
+    from dataclasses import asdict
+
+    try:
+        from .architecture import compare_architectures
+
+        results = compare_architectures(
+            args.reference,
+            args.candidate,
+        )
+
+        if args.json:
+            print(json.dumps(
+                [asdict(row) for row in results],
+                indent=2,
+                allow_nan=False,
+            ))
+        else:
+            print("=" * 100)
+            print("Cud4All - Cross-Architecture Analytics")
+            print("=" * 100)
+
+            print("Reference:", results[0].reference_gpu)
+            print("Candidate:", results[0].candidate_gpu)
+            print("Reference bundle:", args.reference)
+            print("Candidate bundle:", args.candidate)
+            print()
+
+            print(
+                f"{'Operation':<12}"
+                f"{'Size':>12}"
+                f"{'Ref ms':>12}"
+                f"{'Cand ms':>12}"
+                f"{'Median':>10}"
+                f"{'Ref P95':>12}"
+                f"{'Cand P95':>12}"
+                f"{'P95 ratio':>12}"
+            )
+
+            print("-" * 100)
+
+            for row in results:
+                print(
+                    f"{row.operation:<12}"
+                    f"{row.size:>12,}"
+                    f"{row.reference_median_ms:>12.3f}"
+                    f"{row.candidate_median_ms:>12.3f}"
+                    f"{row.median_ratio:>9.2f}x"
+                    f"{row.reference_p95_ms:>12.3f}"
+                    f"{row.candidate_p95_ms:>12.3f}"
+                    f"{row.p95_ratio:>11.2f}x"
+                )
+
+            median = Counter(
+                row.median_winner for row in results
+            )
+
+            p95 = Counter(
+                row.p95_winner for row in results
+            )
+
+            print()
+            print("Workloads:", len(results))
+
+            for label, counts in (
+                ("Median", median),
+                ("Worst P95", p95),
+            ):
+                print(f"{label} winners:")
+                for key in ("reference", "candidate", "tie"):
+                    print(f"  {key}: {counts[key]}")
+
+            print()
+            print("Ratios: reference time / candidate time")
+            print("Above 1.0x favors the candidate")
+            print("Offline analysis - no compute benchmark executed")
+            print("Results compare complete system configurations")
+
+        return 0
+
+    except Exception as exc:
+        print(
+            f"Comparison failed: {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    except KeyboardInterrupt:
+        print(
+            "Comparison interrupted",
+            file=sys.stderr,
+        )
+        return 130
+
+
 def main(argv=None):
 
     parser = argparse.ArgumentParser(
@@ -436,6 +533,34 @@ def main(argv=None):
     )
 
     stable.set_defaults(handler=run_stable_plan)
+
+
+    compare = sub.add_parser(
+        "compare",
+        help="Compare portable GPU campaign bundles offline",
+    )
+
+    compare.add_argument(
+        "--reference",
+        type=Path,
+        required=True,
+        help="Reference portable campaign JSON file",
+    )
+
+    compare.add_argument(
+        "--candidate",
+        type=Path,
+        required=True,
+        help="Candidate portable campaign JSON file",
+    )
+
+    compare.add_argument(
+        "--json",
+        action="store_true",
+        help="Output comparisons as JSON",
+    )
+
+    compare.set_defaults(handler=run_compare)
 
     args = parser.parse_args(argv)
 
