@@ -2,6 +2,7 @@
 
 from .device import device
 from .array import Array
+from .memory import MemoryTracker
 
 
 class PersistentSession:
@@ -10,6 +11,7 @@ class PersistentSession:
     def __init__(self, backend="cpu"):
         self._device = device(backend)
         self._closed = False
+        self._memory = MemoryTracker()
 
     @property
     def backend(self):
@@ -19,9 +21,15 @@ class PersistentSession:
     def name(self):
         return self._device.name
 
+    @property
+    def memory_stats(self):
+        return self._memory.snapshot()
+
     def upload(self, data):
         self._ensure_open()
-        return self._device.array(data)
+        return self._memory.track(
+            self._device.array(data)
+        )
 
     def _validate(self, array):
         if not isinstance(array, Array):
@@ -38,13 +46,13 @@ class PersistentSession:
         self._validate(b)
 
         if operation == "add":
-            return a + b
+            return self._memory.track(a + b)
 
         if operation == "multiply":
-            return a * b
+            return self._memory.track(a * b)
 
         if operation == "matmul":
-            return a @ b
+            return self._memory.track(a @ b)
 
         raise ValueError("Unsupported operation")
 
