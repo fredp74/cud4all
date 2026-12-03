@@ -91,7 +91,7 @@ All executed tests passed.
 - Public Array metadata must not be modified by callers.
 - Concurrent allocations are not protected by atomic reservations.
 - Available logical budget does not guarantee allocation success.
-- RX 7600 validation remains pending.
+- Validation is limited to the two tested hardware configurations.
 
 ## Millennium milestone
 
@@ -101,3 +101,37 @@ in a single CPU and OpenCL regression run.
 Zero failures.
 
 CUD4ALL - IGNITION
+
+## Cross-hardware validation
+
+Date: 2026-12-03
+
+Validated revision: `815279a`
+
+| Configuration | Radeon 680M | Radeon RX 7600 |
+| --- | --- | --- |
+| Architecture | RDNA 2 | RDNA 3 |
+| Python | 3.13.14 | 3.12.10 |
+| CPU tests passed | 940 | 940 |
+| CPU tests skipped | 38 | 38 |
+| CPU duration | 43.81 s | 30.16 s |
+| CPU and OpenCL tests passed | 1000 | 1000 |
+| CPU and OpenCL duration | 45.49 s | 29.88 s |
+| Failures | 0 | 0 |
+
+Across the four regression runs:
+
+- 3880 successful test executions.
+- 76 skipped test executions.
+- Zero failures.
+
+These totals represent cumulative test executions,
+not distinct test cases.
+
+Both hardware configurations passed the complete
+CPU and OpenCL regression suite.
+
+The results establish regression-suite consistency
+on the tested configurations, not universal compatibility.
+
+Suite durations are not isolated GPU performance benchmarks.
