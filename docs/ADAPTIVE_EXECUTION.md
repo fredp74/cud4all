@@ -1,4 +1,4 @@
-﻿# Adaptive Execution Engine Alpha V1
+# Adaptive Execution Engine Alpha V1
 
 ## Overview
 
@@ -110,7 +110,73 @@ Initialization and final result copying are excluded.
 - Numerical equivalence is experimentally validated,
   not verified automatically for every execution.
 - Physical hardware replacement is not yet validated.
-- Radeon 680M execution validation remains pending.
+- Radeon 680M execution validation is documented below.
 - Long-duration cache performance remains unverified.
 - Results are specific to the tested configuration
   and workloads.
+
+## Radeon 680M experimental validation
+
+Date: 2026-12-03
+
+Validated revision: 0c0bb4f
+
+Hardware: GMKtec M7, Ryzen 7 PRO 6850H,
+Radeon 680M (gfx1035), 32 GB DDR5.
+
+Python: 3.13.14.
+
+### Automated validation
+
+- CPU suite: 810 passed in 51.33 s.
+- CPU and OpenCL suite: 832 passed in 46.24 s.
+
+### Adaptive execution
+
+- Operation: chain.
+- Elements: 10000000.
+- Iterations: 10.
+- Policy: balanced.
+- Planned backend: OpenCL.
+- Executed backend: OpenCL.
+- GPU: gfx1035.
+- Fallback: none.
+- Maximum absolute error: 0.0.
+
+### Real cache expiration
+
+- System cache interval: 2 seconds.
+- Delay between executions: 2.1 seconds.
+- System inspections: 2.
+- OpenCL inspections: 2.
+- GPU execution: PASS.
+- Numerical validation: PASS.
+
+### Hybrid performance
+
+System cache interval: 5 seconds.
+
+| Series | Strict ms | Hybrid ms | Saved ms | Reduction |
+|---|---:|---:|---:|---:|
+| 1 | 62.0668 | 59.6694 | 2.3974 | 3.86% |
+| 2 | 63.3251 | 61.6345 | 1.6906 | 2.67% |
+
+- Mean absolute reduction: 2.0440 ms.
+- Mean relative reduction: 3.27%.
+- Timed executions: 120.
+- Numerical validations: 120/120 PASS.
+
+Each series uses 30 repetitions per mode,
+with alternating execution order.
+
+Timings are medians. Numerical validation
+is performed outside the timed interval.
+
+### Experimental limitations
+
+- Two benchmark series only.
+- Raw timing samples were not archived.
+- Different workload sizes prevent direct
+  architectural performance comparisons.
+- Long-duration cache behavior remains unverified.
+- Physical hardware replacement remains untested.
