@@ -3,12 +3,14 @@
 from .device import device
 from .array import Array
 from .memory import MemoryTracker
+from .budget import MemoryBudget
 
 
 class PersistentSession:
     """Keep compute arrays on a single backend."""
 
-    def __init__(self, backend="cpu"):
+    def __init__(self, backend="cpu", *, memory_limit_bytes=None):
+        self._budget = MemoryBudget(memory_limit_bytes)
         self._device = device(backend)
         self._closed = False
         self._memory = MemoryTracker()
@@ -25,10 +27,47 @@ class PersistentSession:
     def memory_stats(self):
         return self._memory.snapshot()
 
+    @property
+    def memory_limit_bytes(self):
+        return self._budget.limit_bytes
+
+    @property
+    def memory_available_bytes(self):
+        return self._budget.available_bytes(
+            self.memory_stats.live_bytes
+        )
+
+    def _check_budget(self, requested_bytes):
+        self._budget.check(
+            self.memory_stats.live_bytes,
+            requested_bytes,
+        )
+
     def upload(self, data):
         self._ensure_open()
+
+        if self.memory_limit_bytes is None:
+            return self._memory.track(
+                self._device.array(data)
+            )
+
+        import numpy as np
+
+        host = np.asarray(data, dtype=np.float32)
+
+        if host.ndim == 0:
+            raise ValueError("Scalar arrays are not supported")
+
+        if host.size == 0:
+            raise ValueError("Empty arrays are not supported")
+
+        if host.size > 2**31 - 1:
+            raise ValueError("Array exceeds supported size")
+
+        self._check_budget(host.nbytes)
+
         return self._memory.track(
-            self._device.array(data)
+            self._device.array(host)
         )
 
     def _validate(self, array):
@@ -44,6 +83,31 @@ class PersistentSession:
         self._ensure_open()
         self._validate(a)
         self._validate(b)
+
+        if self.memory_limit_bytes is not None:
+            if operation in ("add", "multiply"):
+                if a.shape != b.shape:
+                    raise ValueError(
+                        "Elementwise operations require equal shapes"
+                    )
+
+                self._check_budget(a.size * 4)
+
+            elif operation == "matmul":
+                if a.ndim != 2 or b.ndim != 2:
+                    raise ValueError(
+                        "Matrix multiplication requires 2D arrays"
+                    )
+
+                if a.shape[1] != b.shape[0]:
+                    raise ValueError("Incompatible matrix shapes")
+
+                result_size = a.shape[0] * b.shape[1]
+
+                if result_size > 2**31 - 1:
+                    raise ValueError("Result exceeds supported size")
+
+                self._check_budget(result_size * 4)
 
         if operation == "add":
             return self._memory.track(a + b)
