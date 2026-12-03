@@ -283,3 +283,236 @@ def test_opencl_session_isolation(gpu_session):
 
     with pytest.raises(ValueError, match="another session"):
         gpu_session.download(b)
+
+
+def test_session_initially_open(session):
+    assert session.closed is False
+
+
+def test_session_close(session):
+    session.close()
+    assert session.closed is True
+
+
+def test_close_idempotent(session):
+    from unittest.mock import patch
+
+    with patch.object(
+        session._device,
+        "synchronize",
+        wraps=session._device.synchronize,
+    ) as sync:
+        session.close()
+        session.close()
+        session.close()
+
+        assert sync.call_count == 1
+        assert session.closed is True
+
+
+@pytest.mark.parametrize("operation", [
+    "upload", "execute", "download",
+    "synchronize", "enter"
+])
+def test_closed_session_rejects_operations(session, operation):
+    resident = session.upload([1, 2, 3])
+    session.close()
+
+    actions = {
+        "upload": lambda: session.upload([1, 2, 3]),
+        "execute": lambda: session.execute(
+            "add", resident, resident
+        ),
+        "download": lambda: session.download(resident),
+        "synchronize": session.synchronize,
+        "enter": session.__enter__,
+    }
+
+    with pytest.raises(
+        RuntimeError, match="Persistent session is closed"
+    ):
+        actions[operation]()
+
+
+def test_closed_session_metadata(session):
+    backend = session.backend
+    name = session.name
+
+    session.close()
+
+    assert session.backend == backend
+    assert session.name == name
+
+
+def test_context_manager():
+    with PersistentSession("cpu") as session:
+        assert session.closed is False
+
+        a = session.upload([1, 2, 3])
+        result = session.execute("add", a, a)
+
+        np.testing.assert_array_equal(
+            session.download(result), [2, 4, 6]
+        )
+
+    assert session.closed is True
+
+
+def test_context_manager_exception():
+    with pytest.raises(ValueError, match="Original error"):
+        with PersistentSession("cpu") as session:
+            raise ValueError("Original error")
+
+    assert session.closed is True
+
+
+def test_close_synchronization_failure(session):
+    from unittest.mock import patch
+
+    with patch.object(
+        session._device,
+        "synchronize",
+        side_effect=RuntimeError("Synchronization failed"),
+    ) as sync:
+
+        with pytest.raises(
+            RuntimeError, match="Synchronization failed"
+        ):
+            session.close()
+
+        assert session.closed is True
+
+        session.close()
+        assert sync.call_count == 1
+
+    with pytest.raises(RuntimeError, match="session is closed"):
+        session.upload([1, 2, 3])
+
+
+def test_context_cleanup_failure(session):
+    from unittest.mock import patch
+
+    with patch.object(
+        session._device,
+        "synchronize",
+        side_effect=RuntimeError("Cleanup failed"),
+    ):
+        with pytest.raises(RuntimeError, match="Cleanup failed"):
+            with session:
+                pass
+
+    assert session.closed is True
+
+
+def test_context_preserves_original_exception(session):
+    from unittest.mock import patch
+
+    with patch.object(
+        session._device,
+        "synchronize",
+        side_effect=RuntimeError("Cleanup failed"),
+    ):
+        with pytest.raises(
+            ValueError, match="Original error"
+        ) as captured:
+            with session:
+                raise ValueError("Original error")
+
+    assert session.closed is True
+
+    if hasattr(captured.value, "add_note"):
+        assert any(
+            "Cleanup failed" in note
+            for note in captured.value.__notes__
+        )
+
+
+def test_close_keyboard_interrupt(session):
+    from unittest.mock import patch
+
+    with patch.object(
+        session._device,
+        "synchronize",
+        side_effect=KeyboardInterrupt,
+    ):
+        with pytest.raises(KeyboardInterrupt):
+            session.close()
+
+    assert session.closed is True
+
+
+@pytest.fixture
+def lifecycle_gpu():
+    import os
+
+    if os.environ.get("CUD4ALL_TEST_OPENCL") != "1":
+        pytest.skip("OpenCL tests disabled")
+
+    with PersistentSession("opencl") as gpu:
+        yield gpu
+
+
+def test_opencl_close_pending_compute(lifecycle_gpu):
+    from unittest.mock import patch
+
+    gpu = lifecycle_gpu
+
+    a = gpu.upload(np.ones(100_000, dtype=np.float32))
+    result = gpu.execute("add", a, a)
+
+    with patch.object(
+        gpu._device,
+        "synchronize",
+        wraps=gpu._device.synchronize,
+    ) as sync:
+        gpu.close()
+        gpu.close()
+
+        assert sync.call_count == 1
+
+    assert gpu.closed is True
+
+    np.testing.assert_array_equal(
+        result.numpy(),
+        np.full(100_000, 2, dtype=np.float32),
+    )
+
+
+def test_opencl_context_manager(lifecycle_gpu):
+    gpu = lifecycle_gpu
+
+    with gpu:
+        a = gpu.upload([1, 2, 3])
+        result = gpu.execute("multiply", a, a)
+
+        np.testing.assert_array_equal(
+            gpu.download(result), [1, 4, 9]
+        )
+
+    assert gpu.closed is True
+
+
+@pytest.mark.parametrize("operation", [
+    "upload", "execute", "download",
+    "synchronize", "enter"
+])
+def test_opencl_closed_session(lifecycle_gpu, operation):
+    gpu = lifecycle_gpu
+    resident = gpu.upload([1, 2, 3])
+
+    gpu.close()
+
+    actions = {
+        "upload": lambda: gpu.upload([1, 2, 3]),
+        "execute": lambda: gpu.execute(
+            "add", resident, resident
+        ),
+        "download": lambda: gpu.download(resident),
+        "synchronize": gpu.synchronize,
+        "enter": gpu.__enter__,
+    }
+
+    with pytest.raises(
+        RuntimeError, match="Persistent session is closed"
+    ):
+        actions[operation]()

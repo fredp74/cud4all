@@ -9,6 +9,7 @@ class PersistentSession:
 
     def __init__(self, backend="cpu"):
         self._device = device(backend)
+        self._closed = False
 
     @property
     def backend(self):
@@ -19,6 +20,7 @@ class PersistentSession:
         return self._device.name
 
     def upload(self, data):
+        self._ensure_open()
         return self._device.array(data)
 
     def _validate(self, array):
@@ -31,6 +33,7 @@ class PersistentSession:
             )
 
     def execute(self, operation, a, b):
+        self._ensure_open()
         self._validate(a)
         self._validate(b)
 
@@ -46,8 +49,46 @@ class PersistentSession:
         raise ValueError("Unsupported operation")
 
     def download(self, array):
+        self._ensure_open()
         self._validate(array)
         return array.numpy()
 
     def synchronize(self):
+        self._ensure_open()
         self._device.synchronize()
+
+
+    @property
+    def closed(self):
+        return self._closed
+
+    def _ensure_open(self):
+        if self._closed:
+            raise RuntimeError("Persistent session is closed")
+
+    def close(self):
+        if self._closed:
+            return
+
+        try:
+            self._device.synchronize()
+        finally:
+            self._closed = True
+
+    def __enter__(self):
+        self._ensure_open()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if exc_type is None:
+            self.close()
+        else:
+            try:
+                self.close()
+            except Exception as cleanup_error:
+                if hasattr(exc_value, "add_note"):
+                    exc_value.add_note(
+                        f"Session cleanup failed: {cleanup_error}"
+                    )
+
+        return False
