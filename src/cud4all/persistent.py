@@ -43,11 +43,15 @@ class PersistentSession:
             requested_bytes,
         )
 
+    def _track_array(self, array):
+        array._session_managed = True
+        return self._memory.track(array)
+
     def upload(self, data):
         self._ensure_open()
 
         if self.memory_limit_bytes is None:
-            return self._memory.track(
+            return self._track_array(
                 self._device.array(data)
             )
 
@@ -66,7 +70,7 @@ class PersistentSession:
 
         self._check_budget(host.nbytes)
 
-        return self._memory.track(
+        return self._track_array(
             self._device.array(host)
         )
 
@@ -77,6 +81,11 @@ class PersistentSession:
         if array._backend is not self._device._backend:
             raise ValueError(
                 "Array belongs to another session"
+            )
+
+        if not self._memory.contains(array):
+            raise ValueError(
+                "Array is not registered in this session"
             )
 
     def execute(self, operation, a, b):
@@ -110,13 +119,13 @@ class PersistentSession:
                 self._check_budget(result_size * 4)
 
         if operation == "add":
-            return self._memory.track(a + b)
+            return self._track_array(a._elementwise(b, "add"))
 
         if operation == "multiply":
-            return self._memory.track(a * b)
+            return self._track_array(a._elementwise(b, "multiply"))
 
         if operation == "matmul":
-            return self._memory.track(a @ b)
+            return self._track_array(a._matmul(b))
 
         raise ValueError("Unsupported operation")
 

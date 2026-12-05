@@ -62,6 +62,14 @@ class MemoryTracker:
 
         return array
 
+    def contains(self, array):
+        if not isinstance(array, Array):
+            return False
+
+        entry = self._arrays.get(id(array))
+
+        return entry is not None and entry[0]() is array
+
     def snapshot(self):
         return MemoryStats(
             live_arrays=len(self._arrays),

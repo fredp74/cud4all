@@ -1,4 +1,4 @@
-﻿"""Experimental FP32 compute array."""
+"""Experimental FP32 compute array."""
 
 import math
 import numpy as np
@@ -9,11 +9,32 @@ class Array:
     def __init__(self, backend, data, shape):
         self._backend = backend
         self._data = data
-        self.shape = tuple(shape)
-        self.dtype = np.dtype(np.float32)
-        self.ndim = len(self.shape)
-        self.size = math.prod(self.shape)
-        self.nbytes = self.size * 4
+        self._session_managed = False
+        self._shape = tuple(shape)
+        self._dtype = np.dtype(np.float32)
+        self._ndim = len(self._shape)
+        self._size = math.prod(self._shape)
+        self._nbytes = self._size * 4
+
+    @property
+    def shape(self):
+        return self._shape
+
+    @property
+    def dtype(self):
+        return self._dtype
+
+    @property
+    def ndim(self):
+        return self._ndim
+
+    @property
+    def size(self):
+        return self._size
+
+    @property
+    def nbytes(self):
+        return self._nbytes
 
     @property
     def backend(self):
@@ -57,13 +78,28 @@ class Array:
             self._backend, result, self.shape
         )
 
+    def _ensure_direct_operation_allowed(self, other):
+        if self._session_managed or (
+            isinstance(other, Array)
+            and other._session_managed
+        ):
+            raise RuntimeError(
+                "Persistent arrays require session.execute()"
+            )
+
     def __add__(self, other):
+        self._ensure_direct_operation_allowed(other)
         return self._elementwise(other, "add")
 
     def __mul__(self, other):
+        self._ensure_direct_operation_allowed(other)
         return self._elementwise(other, "multiply")
 
     def __matmul__(self, other):
+        self._ensure_direct_operation_allowed(other)
+        return self._matmul(other)
+
+    def _matmul(self, other):
         self._validate(other)
 
         if self.ndim != 2 or other.ndim != 2:
