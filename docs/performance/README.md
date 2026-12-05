@@ -13,6 +13,23 @@ Reproducible performance measurements for the Cud4All compute engine.
 | AMD Radeon 680M | RDNA 2 | 24/24 PASS | [Performance report](680m-api-performance.md) |
 | AMD Radeon RX 7600 | RDNA 3 | 24/24 PASS | [Report](rx7600-api-performance.md) |
 
+## Persistent Memory Safety V1 - Red Edition
+
+Cross-hardware regression validation on RDNA 2 and RDNA 3.
+
+- 4206 cumulative passed test executions.
+- 174 skipped test executions.
+- Zero failures.
+- 106 dedicated memory safety test cases.
+- Four regression runs across two AMD systems.
+
+![Memory Safety Validation](memory-safety/validation_matrix.svg)
+
+[Full Persistent Memory Safety V1 report](memory-safety/README.md)
+
+Logical memory accounting and public API safeguards,
+not a physical VRAM security boundary.
+
 ## Radeon 680M - Performance overview
 
 ![Peak API speedup](charts/680m-peak.svg)
