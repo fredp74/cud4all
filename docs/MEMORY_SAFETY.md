@@ -119,6 +119,35 @@ Python: 3.13.14
 
 All executed tests passed.
 
+## Cross-hardware validation
+
+Validated implementation commit: 769b44c
+
+Date: 2026-12-05
+
+| System | GPU architecture | Mode | Passed | Skipped | Duration |
+| --- | --- | --- | ---: | ---: | ---: |
+| GMKtec M7 | RDNA 2 | CPU | 997 | 87 | 46.68 s |
+| GMKtec M7 | RDNA 2 | CPU + OpenCL | 1106 | 0 | 47.47 s |
+| Ryzen 7 5700X | RDNA 3 | CPU | 997 | 87 | 31.00 s |
+| Ryzen 7 5700X | RDNA 3 | CPU + OpenCL | 1106 | 0 | 30.58 s |
+
+RX 7600 system: Python 3.12.10.
+
+Cumulative validation results:
+
+- 4206 successful test executions.
+- 174 skipped test executions.
+- Zero failures.
+- Four successful regression runs.
+- Two AMD GPU architectures.
+
+These totals include repeated execution of the same
+test suite across systems and configurations.
+
+Suite durations are not isolated benchmarks of
+memory protection overhead.
+
 ## Limitations
 
 - Protection applies to supported public API operations.
@@ -127,6 +156,6 @@ All executed tests passed.
 - Logical accounting does not measure physical VRAM usage.
 - Concurrent allocations are not atomically reserved.
 - Protection overhead has not yet been benchmarked.
-- Radeon RX 7600 validation remains pending.
+
 
 CUD4ALL - IGNITION
